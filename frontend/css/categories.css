@@ -1,0 +1,132 @@
+/* ============================================
+   categories.css — Category Filter UI
+   Soft off-white, grey, olive, and sage theme
+   ============================================ */
+
+/* Base theme for all categories */
+.categories-filter-container {
+  background: var(--bg-primary);
+  border-radius: 14px;
+  padding: 0;
+}
+
+.categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.category-filter-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 200ms ease;
+  border-left: 4px solid transparent;
+}
+
+.category-filter-item:hover {
+  border-color: var(--border-hover);
+  background: var(--bg-elevated);
+  transform: translateX(2px);
+}
+
+.category-filter-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+}
+
+.category-filter-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.category-filter-icon {
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== Category-Specific Accent Colors ========== */
+.category-filter-item[data-category="Electronics"] input[type="checkbox"] {
+  accent-color: #5E6D3A;
+}
+
+.category-filter-item[data-category="Electronics"]:has(input:checked) {
+  border-left-color: #5E6D3A;
+  background: #EEF3E4;
+}
+
+.category-filter-item[data-category="Electronics"]:hover:not(:has(input:checked)) {
+  background: #F4F6EE;
+}
+
+.category-filter-item[data-category="Fashion"] input[type="checkbox"] {
+  accent-color: #789464;
+}
+
+.category-filter-item[data-category="Fashion"]:has(input:checked) {
+  border-left-color: #789464;
+  background: #EEF3E4;
+}
+
+.category-filter-item[data-category="Fashion"]:hover:not(:has(input:checked)) {
+  background: #F4F6EE;
+}
+
+.category-filter-item[data-category="Home & Kitchen"] input[type="checkbox"] {
+  accent-color: #6B8E23;
+}
+
+.category-filter-item[data-category="Home & Kitchen"]:has(input:checked) {
+  border-left-color: #6B8E23;
+  background: #EEF3E4;
+}
+
+.category-filter-item[data-category="Home & Kitchen"]:hover:not(:has(input:checked)) {
+  background: #F4F6EE;
+}
+
+.category-filter-item[data-category="Sports & Outdoors"] input[type="checkbox"] {
+  accent-color: #8A985E;
+}
+
+.category-filter-item[data-category="Sports & Outdoors"]:has(input:checked) {
+  border-left-color: #8A985E;
+  background: #EEF3E4;
+}
+
+.category-filter-item[data-category="Sports & Outdoors"]:hover:not(:has(input:checked)) {
+  background: #F4F6EE;
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 768px) {
+  .category-filter-item {
+    padding: 12px 14px;
+  }
+
+  .category-filter-label {
+    font-size: 0.92rem;
+  }
+
+  .category-filter-icon {
+    font-size: 1rem;
+  }
+}

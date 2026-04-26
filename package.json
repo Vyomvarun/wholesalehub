@@ -1,0 +1,10 @@
+{
+  "name": "wholesalehub",
+  "version": "1.0.0",
+  "description": "Full-stack WholesaleHub Project",
+  "scripts": {
+    "install-all": "cd backend && npm install",
+    "dev": "cd backend && npm run dev",
+    "seed": "cd backend && node seed.js"
+  }
+}

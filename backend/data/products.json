@@ -1,0 +1,132 @@
+[
+  {
+    "id": "1",
+    "name": "Wireless Noise-Canceling Headphones",
+    "price": 89.0,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400",
+    "description": "Bluetooth headphones with long battery life and deep bass.",
+    "role": "retailer",
+    "gender": "Men",
+    "rating": 4.6
+  },
+  {
+    "id": "2",
+    "name": "Smart LED Study Lamp",
+    "price": 42.0,
+    "category": "Electronics",
+    "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400",
+    "description": "Adjustable desk lamp with touch controls and USB charging.",
+    "role": "wholesaler",
+    "gender": "Women",
+    "rating": 4.3,
+    "bulkPricing": [
+      { "minQty": 5, "price": 38 },
+      { "minQty": 20, "price": 34 }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Women's Casual Fashion Handbag",
+    "price": 55.0,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400",
+    "description": "Modern handbag with spacious compartments and durable finish.",
+    "role": "retailer",
+    "gender": "Women",
+    "rating": 4.4
+  },
+  {
+    "id": "4",
+    "name": "Men's Denim Jacket Bulk Pack",
+    "price": 260.0,
+    "category": "Fashion",
+    "image": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=400",
+    "description": "Wholesale pack of stylish denim jackets for resale.",
+    "role": "wholesaler",
+    "gender": "Men",
+    "rating": 4.2,
+    "bulkPricing": [
+      { "minQty": 5, "price": 240 },
+      { "minQty": 15, "price": 220 }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Non-Stick Kitchen Cookware Set",
+    "price": 120.0,
+    "category": "Kitchen",
+    "image": "https://images.unsplash.com/photo-1584990347449-ae33d6f3c1b9?w=400",
+    "description": "Multi-piece cookware set for everyday kitchen use.",
+    "role": "retailer",
+    "gender": "Women",
+    "rating": 4.5
+  },
+  {
+    "id": "6",
+    "name": "Kitchen Storage Container Combo",
+    "price": 68.0,
+    "category": "Kitchen",
+    "image": "https://images.unsplash.com/photo-1521207418485-99c705420785?w=400",
+    "description": "Airtight storage jars ideal for grains, snacks, and spices.",
+    "role": "wholesaler",
+    "gender": "Women",
+    "rating": 4.1,
+    "bulkPricing": [
+      { "minQty": 10, "price": 60 },
+      { "minQty": 30, "price": 54 }
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Professional Football Training Kit",
+    "price": 95.0,
+    "category": "Sports",
+    "image": "https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=400",
+    "description": "Training cones, ladder, resistance bands, and agility markers.",
+    "role": "retailer",
+    "gender": "Men",
+    "rating": 4.7
+  },
+  {
+    "id": "8",
+    "name": "Sports Water Bottle Bulk Bundle",
+    "price": 180.0,
+    "category": "Sports",
+    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400",
+    "description": "Insulated bottles bundled for gyms, teams, and sports stores.",
+    "role": "wholesaler",
+    "gender": "Men",
+    "rating": 4.4,
+    "bulkPricing": [
+      { "minQty": 12, "price": 165 },
+      { "minQty": 40, "price": 148 }
+    ]
+  },
+  {
+    "id": "9",
+    "name": "Kids Cartoon Backpack",
+    "price": 35.0,
+    "category": "Kids",
+    "image": "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=400",
+    "description": "Lightweight school backpack with playful print and padded straps.",
+    "role": "retailer",
+    "gender": "Kids",
+    "rating": 4.3
+  },
+  {
+    "id": "10",
+    "name": "Kids Learning Toy Set",
+    "price": 72.0,
+    "category": "Kids",
+    "image": "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=400",
+    "description": "Educational toy bundle designed for preschool activity and play.",
+    "role": "wholesaler",
+    "gender": "Kids",
+    "rating": 4.6,
+    "bulkPricing": [
+      { "minQty": 6, "price": 66 },
+      { "minQty": 24, "price": 58 }
+    ]
+  }
+]

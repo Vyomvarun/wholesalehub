@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Cart - WholesaleHub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <main class="cart-page">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a><span class="separator">›</span><span>Shopping Cart</span>
+      </div>
+      <h1>🛒 Shopping Cart</h1>
+      <div id="cartContent">
+        <div class="loading-overlay"><div class="spinner"></div><p>Loading...</p></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/orders.js"></script>
+  <script src="../js/products.js"></script>
+  <script src="../js/checkout.js"></script>
+  <script src="../js/reviews.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCart();
+      document.addEventListener('cartUpdated', renderCart);
+    });
+
+    function renderCart() {
+      const container = document.getElementById('cartContent');
+      if (window.Auth && Auth.isAdmin()) {
+        container.innerHTML = `
+          <div class="cart-empty" style="padding:80px 20px;">
+            <div class="empty-icon">Admin</div>
+            <h2>Cart Disabled for Admin</h2>
+            <p>Admin accounts can manage the catalog, but they cannot shop or checkout.</p>
+            <a href="admin.html" class="btn btn-primary btn-lg">Go to Admin Panel</a>
+          </div>`;
+        return;
+      }
+      const items = Cart.getItems();
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="cart-empty" style="padding:80px 20px;">
+            <div class="empty-icon">🛒</div>
+            <h2>Your Cart is Empty</h2>
+            <p>Looks like you haven't added anything yet!</p>
+            <a href="products.html" class="btn btn-primary btn-lg">Start Shopping →</a>
+          </div>`;
+        return;
+      }
+
+      const subtotal = Cart.getSubtotal();
+      const savings  = Cart.getSavings();
+      const shipping = subtotal >= 500 ? 0 : 29.99;
+      const tax      = +(subtotal * 0.08).toFixed(2);
+      const total    = +(subtotal + shipping + tax).toFixed(2);
+
+      const user     = Auth.getUser();
+      const credits  = user ? (user.credits || 0) : 0;
+      const canAfford = credits >= total;
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <div class="cart-items">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="color:var(--text-secondary);">${items.length} item${items.length>1?'s':''}</span>
+              <button class="btn btn-ghost btn-sm" onclick="clearCart()" style="color:var(--accent);">🗑️ Clear All</button>
+            </div>
+            ${items.map(item => `
+              <div class="cart-item">
+                <div class="item-image">
+                  <img src="${item.image}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/120x120/1E2A4A/A0A0B8?text=P'">
+                </div>
+                <div class="item-details">
+                  <h3><a href="product-detail.html?id=${item.id}" style="color:var(--text-primary);">${item.name}</a></h3>
+                  <div class="item-category">${item.category}</div>
+                  <div class="item-price">₹${item.price.toFixed(2)}</div>
+                  <div class="qty-controls" style="display:inline-flex;">
+                    <button type="button" onclick="changeQty(${item.id},-1)">−</button>
+                    <input type="number" value="${item.quantity}" min="1"
+                           onchange="setQty(${item.id},this.value)" style="width:50px;">
+                    <button type="button" onclick="changeQty(${item.id},1)">+</button>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button class="remove-btn" onclick="removeItem(${item.id})">✕</button>
+                  <div class="item-total">₹${(item.price*item.quantity).toFixed(2)}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+
+          <div class="cart-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row"><span class="label">Subtotal</span><span class="value">₹${subtotal.toFixed(2)}</span></div>
+            ${savings>0?`<div class="summary-row discount"><span class="label">Savings</span><span class="value">-₹${savings.toFixed(2)}</span></div>`:''}
+            <div class="summary-row">
+              <span class="label">Shipping</span>
+              <span class="value">${shipping===0?'<span style="color:var(--success);">FREE</span>':'₹'+shipping.toFixed(2)}</span>
+            </div>
+            ${shipping>0?`<div style="font-size:0.8rem;color:var(--text-muted);padding:2px 0 8px;">💡 Add ₹${(500-subtotal).toFixed(2)} for free shipping!</div>`:''}
+            <div class="summary-row"><span class="label">Tax (8%)</span><span class="value">₹${tax.toFixed(2)}</span></div>
+            <div class="summary-row total"><span class="label">Total</span><span class="value">₹${total.toFixed(2)}</span></div>
+
+            ${user ? `
+              <div style="margin-top:12px;padding:10px 14px;background:rgba(108,92,231,0.1);border:1px solid rgba(108,92,231,0.2);border-radius:var(--radius-md);font-size:0.85rem;">
+                💳 Wallet: <strong style="color:var(--primary-light);">₹${credits.toFixed(2)}</strong>
+                ${!canAfford ? ` &nbsp;·&nbsp; <span style="color:var(--accent);">Need ₹${(total-credits).toFixed(2)} more</span>
+                  <br><button class="btn btn-outline btn-sm" style="margin-top:8px;width:100%;" onclick="CreditModal.open()">Add Credits</button>` : ''}
+              </div>` : ''}
+
+            <!-- Coupon -->
+            <div style="display:flex;gap:8px;margin-top:16px;">
+              <input type="text" placeholder="Coupon code (try SAVE10)" id="couponInput"
+                     style="flex:1;padding:10px 12px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-size:0.9rem;">
+              <button class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+            </div>
+
+            <button class="btn btn-primary btn-lg" style="width:100%;margin-top:16px;" onclick="Checkout.open()">
+              Proceed to Checkout →
+            </button>
+            <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="window.location.href='products.html'">
+              ← Continue Shopping
+            </button>
+
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+              <div style="font-size:0.8rem;color:var(--text-muted);">🔒 Secure SSL Encryption</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">🔄 30-Day Return Policy</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">💳 Pay with wallet credits</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function changeQty(id, delta) {
+      const item = Cart.getItems().find(i => i.id === id);
+      if (item) { Cart.updateQuantity(id, item.quantity + delta); renderCart(); }
+    }
+    function setQty(id, val) { Cart.updateQuantity(id, parseInt(val)||1); renderCart(); }
+    function removeItem(id) { Cart.removeItem(id); renderCart(); }
+    function clearCart() {
+      if (confirm('Clear entire cart?')) { Cart.clearCart(); Toast.show('Cart cleared','info'); renderCart(); }
+    }
+    function applyCoupon() {
+      const code = document.getElementById('couponInput')?.value?.trim().toUpperCase();
+      if (!code) { Toast.show('Enter a coupon code', 'error'); return; }
+      if (code === 'SAVE10') Toast.show('Coupon applied! 10% off (demo).', 'success');
+      else Toast.show('Invalid coupon. Try SAVE10', 'error');
+    }
+  </script>
+</body>
+</html>

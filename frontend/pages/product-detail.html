@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - WholesaleHub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <main class="product-detail-page">
+    <div class="container">
+      <div class="breadcrumb" id="productBreadcrumb">
+        <a href="../index.html">Home</a><span class="separator">›</span>
+        <a href="products.html">Products</a><span class="separator">›</span>
+        <span id="breadcrumbProduct">Loading...</span>
+      </div>
+
+      <div id="productDetailContent">
+        <div class="product-detail-layout">
+          <div class="product-gallery">
+            <div class="product-main-image"><div class="skeleton" style="width:100%;height:100%;"></div></div>
+          </div>
+          <div class="product-detail-info">
+            <div class="skeleton" style="width:80%;height:32px;margin-bottom:16px;"></div>
+            <div class="skeleton" style="width:40%;height:40px;margin-bottom:24px;"></div>
+            <div class="skeleton" style="width:100%;height:48px;border-radius:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div id="reviewsContainer"></div>
+
+      <!-- Related Products -->
+      <section class="section" id="relatedProducts" style="display:none;">
+        <h2 class="section-title">You May Also Like</h2>
+        <div class="products-grid stagger-in" id="relatedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/orders.js"></script>
+  <script src="../js/products.js"></script>
+  <script src="../js/checkout.js"></script>
+  <script src="../js/reviews.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let currentProductId = null;
+    let currentProductData = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      currentProductId = parseInt(params.get('id')) || 1;
+
+      let product = MockData.products.find(p => p.id === currentProductId) || MockData.products[0];
+      try {
+        const data = await ApiService.getProduct(currentProductId);
+        if (data && data.id) product = data;
+      } catch {}
+
+      currentProductData = product;
+      renderProductDetail(product);
+      loadRelated(product);
+      Reviews.renderSection(currentProductId, 'reviewsContainer');
+    });
+
+    function renderProductDetail(product) {
+      document.title = product.name + ' - WholesaleHub';
+      document.getElementById('breadcrumbProduct').textContent = product.name;
+
+      const galleryImages = Array.isArray(product.images) && product.images.length
+        ? product.images
+        : [product.image].filter(Boolean);
+      const mainImage = galleryImages[0] || 'https://via.placeholder.com/600x600/1E2A4A/A0A0B8?text=Product';
+      const stars = Products.getStarsHTML(product.rating);
+      let bulkHTML = '';
+      if (product.bulkPricing?.length) {
+        bulkHTML = `<div class="bulk-pricing-table">
+          <div class="table-header">📦 Wholesale Bulk Pricing</div>
+          <table>
+            <thead><tr><th>Quantity</th><th>Price/Unit</th><th>Savings</th></tr></thead>
+            <tbody>
+              <tr><td>1–${product.bulkPricing[0].minQty-1} units</td><td>₹${product.price.toFixed(2)}</td><td>—</td></tr>
+              ${product.bulkPricing.map(t=>`<tr>
+                <td>${t.minQty}${t.maxQty?'–'+t.maxQty:'+'}  units</td>
+                <td style="color:var(--success);font-weight:600;">₹${t.price.toFixed(2)}</td>
+                <td><span class="badge badge-success">Save ${((1-t.price/product.price)*100).toFixed(0)}%</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      }
+
+      document.getElementById('productDetailContent').innerHTML = `
+        <div class="product-detail-layout">
+          <div class="product-gallery">
+            <div class="product-main-image">
+              <img src="${mainImage}" alt="${product.name}" id="mainImage"
+                   onerror="this.src='https://via.placeholder.com/600x600/1E2A4A/A0A0B8?text=Product'">
+            </div>
+            <div class="product-thumbnails">
+              ${galleryImages.map((imageSrc, index)=>`
+                <div class="thumb ${index===0?'active':''}" onclick="changeImage(this,'${imageSrc}')">
+                  <img src="${imageSrc}" alt="View ${index + 1}" onerror="this.src='https://via.placeholder.com/80x80/1E2A4A/A0A0B8?text=${index + 1}'">
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="product-detail-info">
+            <span class="badge badge-primary" style="margin-bottom:12px;">${product.category}</span>
+            <h1>${product.name}</h1>
+            <div class="product-meta">
+              <div class="product-rating">
+                <span class="stars">${stars}</span>
+                <span style="font-weight:600;">${product.rating}</span>
+                <span class="rating-count">(${(product.reviewCount||0).toLocaleString()} reviews)</span>
+              </div>
+              ${product.inStock!==false?'<span class="badge badge-success">✓ In Stock</span>':'<span class="badge badge-accent">Out of Stock</span>'}
+            </div>
+            <div class="product-detail-pricing">
+              <span class="detail-price">₹${product.price.toFixed(2)}</span>
+              ${product.originalPrice?`<span class="detail-original">₹${product.originalPrice.toFixed(2)}</span>`:''}
+              ${product.discount?`<span class="detail-discount">${product.discount}% OFF</span>`:''}
+            </div>
+            <p style="color:var(--text-secondary);line-height:1.7;margin-bottom:24px;">${product.description||''}</p>
+            ${bulkHTML}
+            <div class="quantity-selector">
+              <label>Quantity:</label>
+              <div class="qty-controls">
+                <button type="button" onclick="updateDetailQty(-1)">−</button>
+                <input type="number" id="detailQty" value="${product.minOrder||1}" min="${product.minOrder||1}">
+                <button type="button" onclick="updateDetailQty(1)">+</button>
+              </div>
+              ${product.minOrder>1?`<span style="font-size:0.85rem;color:var(--text-muted);">Min. ${product.minOrder} units</span>`:''}
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-primary btn-lg" onclick="addDetailToCart(${product.id})" ${product.inStock===false?'disabled':''}>
+                🛒 Add to Cart
+              </button>
+              <button class="btn btn-accent btn-lg" onclick="buyNow(${product.id})" ${product.inStock===false?'disabled':''}>
+                ⚡ Buy Now
+              </button>
+            </div>
+            <div class="product-features">
+              <h3>Key Features</h3>
+              <ul>${(product.features||[]).map(f=>`<li>${f}</li>`).join('')}</ul>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;">
+              <div style="font-size:0.85rem;color:var(--text-secondary);">🚚 Free Shipping $500+</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">🔄 30-Day Returns</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);">🛡️ Buyer Protection</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function changeImage(el, src) {
+      document.getElementById('mainImage').src = src;
+      document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function updateDetailQty(delta) {
+      const input = document.getElementById('detailQty');
+      const min = parseInt(input.min)||1;
+      input.value = Math.max(min, parseInt(input.value)+delta);
+    }
+
+    function addDetailToCart(productId) {
+      const qty = parseInt(document.getElementById('detailQty').value)||1;
+      const product = currentProductData && String(currentProductData.id) === String(productId)
+        ? currentProductData
+        : (MockData.products.find(p=>p.id===productId)||MockData.products[0]);
+      Cart.addItem(product, qty);
+    }
+
+    function buyNow(productId) {
+      addDetailToCart(productId);
+      setTimeout(() => window.location.href = 'cart.html', 500);
+    }
+
+    async function loadRelated(current) {
+      const section = document.getElementById('relatedProducts');
+      const grid = document.getElementById('relatedGrid');
+      if (!section||!grid) return;
+      let allProducts = MockData.products;
+      try {
+        const data = await ApiService.getProducts();
+        allProducts = data.products || data;
+      } catch {}
+      const related = allProducts.filter(p=>String(p.id)!==String(current.id)&&p.category===current.category).slice(0,4);
+      if (!related.length) return;
+      Products.allProducts = allProducts;
+      Products.isWholesaleView = false;
+      grid.innerHTML = related.map(p=>Products.getProductCardHTML(p)).join('');
+      section.style.display = 'block';
+      requestAnimationFrame(()=>grid.classList.add('visible'));
+    }
+  </script>
+</body>
+</html>

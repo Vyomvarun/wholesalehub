@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - WholesaleHub</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body>
+  <div id="navbar-placeholder"></div>
+
+  <main class="admin-page">
+    <div class="container">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:var(--space-2xl);flex-wrap:wrap;">
+        <div>
+          <h1 style="font-family:var(--font-display);font-size:2rem;font-weight:700;">Admin Panel</h1>
+          <p style="color:var(--text-secondary);margin-top:4px;">Manage orders, products, users, and platform settings</p>
+        </div>
+        <span class="admin-badge" style="margin-left:auto;">Admin</span>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">Orders</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('products', this)">Products</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('users', this)">Users</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('stats', this)">Stats</button>
+      </div>
+
+      <div class="admin-panel active" id="panel-orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:12px;">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">All Orders</h2>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <select id="filterStatus" class="status-select" style="padding:8px 12px;" onchange="renderOrders()">
+              <option value="">All Statuses</option>
+              <option value="processing">Processing</option>
+              <option value="shipped">Shipped</option>
+              <option value="delivered">Delivered</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="renderOrders()">Refresh</button>
+          </div>
+        </div>
+        <div id="ordersContainer">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-products">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:12px;">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">Website Products</h2>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <input
+              type="text"
+              id="adminProductSearch"
+              class="status-select"
+              style="padding:8px 12px;min-width:240px;"
+              placeholder="Search products..."
+              oninput="renderAdminProducts()"
+            >
+            <select id="adminProductCategory" class="status-select" style="padding:8px 12px;" onchange="renderAdminProducts()">
+              <option value="">All Categories</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openProductEditor()">Add Product</button>
+            <button class="btn btn-outline btn-sm" onclick="renderAdminProducts(true)">Refresh</button>
+          </div>
+        </div>
+        <div id="adminProductEditor" class="admin-product-editor" style="display:none;">
+          <div class="admin-product-editor-head">
+            <div>
+              <h3 id="adminProductEditorTitle">Add Product</h3>
+              <p>Update the product catalog details shown across the website.</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" type="button" onclick="closeProductEditor()">Close</button>
+          </div>
+          <form id="adminProductForm" class="admin-product-form">
+            <input type="hidden" id="adminProductId">
+            <div class="admin-form-grid">
+              <label class="admin-form-field">
+                <span>Product Name</span>
+                <input type="text" id="adminFormName" required>
+              </label>
+              <label class="admin-form-field">
+                <span>Category</span>
+                <input type="text" id="adminFormCategory" required>
+              </label>
+              <label class="admin-form-field">
+                <span>Gender</span>
+                <select id="adminFormGender">
+                  <option value="Men">Men</option>
+                  <option value="Women">Women</option>
+                  <option value="Kids">Kids</option>
+                  <option value="Unisex">Unisex</option>
+                </select>
+              </label>
+              <label class="admin-form-field">
+                <span>Role</span>
+                <select id="adminFormRole">
+                  <option value="retailer">retailer</option>
+                  <option value="wholesaler">wholesaler</option>
+                </select>
+              </label>
+              <label class="admin-form-field">
+                <span>Price</span>
+                <input type="number" id="adminFormPrice" min="0" step="0.01" required>
+              </label>
+              <label class="admin-form-field">
+                <span>Original Price</span>
+                <input type="number" id="adminFormOriginalPrice" min="0" step="0.01">
+              </label>
+              <label class="admin-form-field">
+                <span>Rating</span>
+                <input type="number" id="adminFormRating" min="0" max="5" step="0.1">
+              </label>
+              <label class="admin-form-field">
+                <span>Minimum Order</span>
+                <input type="number" id="adminFormMinOrder" min="1" step="1" value="1">
+              </label>
+              <label class="admin-form-field admin-form-field-full">
+                <span>Product Images</span>
+                <textarea id="adminFormImages" rows="4" placeholder="One image URL per line" required></textarea>
+              </label>
+              <label class="admin-form-field admin-form-field-full">
+                <span>Description</span>
+                <textarea id="adminFormDescription" rows="3" required></textarea>
+              </label>
+              <label class="admin-form-field admin-form-field-full">
+                <span>Features</span>
+                <textarea id="adminFormFeatures" rows="3" placeholder="Comma-separated features"></textarea>
+              </label>
+              <label class="admin-form-field admin-form-field-full">
+                <span>Bulk Pricing</span>
+                <textarea id="adminFormBulkPricing" rows="4" placeholder="One tier per line, format: minQty:price"></textarea>
+              </label>
+              <label class="admin-form-check">
+                <input type="checkbox" id="adminFormInStock" checked>
+                <span>In stock</span>
+              </label>
+            </div>
+            <div class="admin-form-actions">
+              <button class="btn btn-primary" type="submit">Save Product</button>
+              <button class="btn btn-ghost" type="button" onclick="closeProductEditor()">Cancel</button>
+            </div>
+          </form>
+        </div>
+        <div id="adminProductsContainer">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-users">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-lg);flex-wrap:wrap;gap:12px;">
+          <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;">Registered Users</h2>
+          <button class="btn btn-outline btn-sm" onclick="renderUsers()">Refresh</button>
+        </div>
+        <div id="usersContainer">
+          <div class="loading-overlay"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="panel-stats">
+        <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin-bottom:var(--space-xl);">Platform Stats</h2>
+        <div id="statsContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/orders.js"></script>
+  <script src="../js/checkout.js"></script>
+  <script src="../js/app.js"></script>
+
+  <script>
+    let adminProductsCache = [];
+
+    async function loadAdminProducts(forceRefresh = false) {
+      if (forceRefresh || !adminProductsCache.length) {
+        try {
+          const data = await ApiService.getProducts();
+          adminProductsCache = data.products || data;
+        } catch (error) {
+          console.error('Failed to load products for admin panel', error);
+          adminProductsCache = window.MockData?.products || [];
+        }
+      }
+
+      return adminProductsCache;
+    }
+
+    function getProductFormValues() {
+      const imageUrls = document.getElementById('adminFormImages').value
+        .split('\n')
+        .map(url => url.trim())
+        .filter(Boolean);
+
+      return {
+        id: document.getElementById('adminProductId').value || undefined,
+        name: document.getElementById('adminFormName').value.trim(),
+        category: document.getElementById('adminFormCategory').value.trim(),
+        gender: document.getElementById('adminFormGender').value,
+        role: document.getElementById('adminFormRole').value,
+        price: Number(document.getElementById('adminFormPrice').value || 0),
+        originalPrice: document.getElementById('adminFormOriginalPrice').value
+          ? Number(document.getElementById('adminFormOriginalPrice').value)
+          : null,
+        rating: Number(document.getElementById('adminFormRating').value || 0),
+        minOrder: Number(document.getElementById('adminFormMinOrder').value || 1),
+        image: imageUrls[0] || '',
+        images: imageUrls,
+        description: document.getElementById('adminFormDescription').value.trim(),
+        features: document.getElementById('adminFormFeatures').value
+          .split(',')
+          .map(feature => feature.trim())
+          .filter(Boolean),
+        bulkPricing: document.getElementById('adminFormBulkPricing').value
+          .split('\n')
+          .map(line => line.trim())
+          .filter(Boolean)
+          .map(line => {
+            const [minQty, price] = line.split(':').map(value => value.trim());
+            return {
+              minQty: Number(minQty),
+              price: Number(price),
+            };
+          })
+          .filter(tier => tier.minQty > 0 && tier.price > 0),
+        inStock: document.getElementById('adminFormInStock').checked,
+      };
+    }
+
+    function fillProductForm(product = null) {
+      document.getElementById('adminProductId').value = product?.id || '';
+      document.getElementById('adminFormName').value = product?.name || '';
+      document.getElementById('adminFormCategory').value = product?.category || '';
+      document.getElementById('adminFormGender').value = product?.gender || 'Unisex';
+      document.getElementById('adminFormRole').value = product?.role || 'retailer';
+      document.getElementById('adminFormPrice').value = product?.price ?? '';
+      document.getElementById('adminFormOriginalPrice').value = product?.originalPrice ?? '';
+      document.getElementById('adminFormRating').value = product?.rating ?? '';
+      document.getElementById('adminFormMinOrder').value = product?.minOrder || 1;
+      document.getElementById('adminFormImages').value = Array.isArray(product?.images) && product.images.length
+        ? product.images.join('\n')
+        : (product?.image || '');
+      document.getElementById('adminFormDescription').value = product?.description || '';
+      document.getElementById('adminFormFeatures').value = Array.isArray(product?.features)
+        ? product.features.join(', ')
+        : '';
+      document.getElementById('adminFormBulkPricing').value = Array.isArray(product?.bulkPricing)
+        ? product.bulkPricing.map(tier => `${tier.minQty}:${tier.price}`).join('\n')
+        : '';
+      document.getElementById('adminFormInStock').checked = product?.inStock !== false;
+    }
+
+    function openProductEditor(productId = null) {
+      const editor = document.getElementById('adminProductEditor');
+      const title = document.getElementById('adminProductEditorTitle');
+      if (!editor || !title) return;
+
+      if (productId != null) {
+        const product = adminProductsCache.find(item => String(item.id) === String(productId));
+        fillProductForm(product);
+        title.textContent = 'Edit Product';
+      } else {
+        fillProductForm();
+        title.textContent = 'Add Product';
+      }
+
+      editor.style.display = 'block';
+      editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeProductEditor() {
+      const editor = document.getElementById('adminProductEditor');
+      const form = document.getElementById('adminProductForm');
+      if (form) form.reset();
+      fillProductForm();
+      if (editor) editor.style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!Auth.isAdmin()) {
+        document.querySelector('.admin-page').innerHTML = `
+          <div class="container" style="text-align:center;padding:80px 20px;">
+            <div style="font-size:4rem;margin-bottom:24px;">Access blocked</div>
+            <h2 style="font-family:var(--font-display);font-size:1.8rem;margin-bottom:12px;">Access Denied</h2>
+            <p style="color:var(--text-secondary);margin-bottom:24px;">Admin login required.</p>
+            <a href="login.html" class="btn btn-primary">Login as Admin</a>
+          </div>`;
+        return;
+      }
+
+      const productForm = document.getElementById('adminProductForm');
+      if (productForm) {
+        productForm.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const payload = getProductFormValues();
+          await ApiService.upsertProduct(payload);
+          await loadAdminProducts(true);
+          Toast.show(payload.id ? 'Product updated successfully.' : 'Product added successfully.', 'success');
+          closeProductEditor();
+          renderAdminProducts();
+        });
+      }
+
+      renderOrders();
+    });
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.admin-tab-btn').forEach(button => button.classList.remove('active'));
+      document.getElementById('panel-' + tab).classList.add('active');
+      btn.classList.add('active');
+
+      if (tab === 'orders') renderOrders();
+      if (tab === 'products') renderAdminProducts();
+      if (tab === 'users') renderUsers();
+      if (tab === 'stats') renderStats();
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersContainer');
+      let orders = Orders.getAll();
+      const filter = document.getElementById('filterStatus')?.value;
+      if (filter) orders = orders.filter(order => order.status === filter);
+
+      if (!orders.length) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+            <div style="font-size:3rem;margin-bottom:16px;">No orders yet</div>
+            <div style="font-size:1.1rem;margin-bottom:8px;">No orders found.</div>
+            <div style="font-size:0.85rem;">Orders will appear here once users place them via the cart checkout.</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = orders.map(order => `
+        <div class="order-admin-card" id="ocard-${order.id}">
+          <div class="oac-info">
+            <div class="oac-id">${order.id}</div>
+            <div class="oac-user">${order.userName} &lt;${order.userEmail}&gt;</div>
+            <div class="oac-items">${order.items.map(item => item.name + ' x' + item.quantity).join(' · ')}</div>
+            <div class="oac-total">Total: ₹${order.total.toFixed(2)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">
+              ${new Date(order.createdAt).toLocaleString()}
+              ${order.address ? ' · ' + order.address.street + ', ' + order.address.city : ''}
+            </div>
+          </div>
+          <div class="oac-actions">
+            <span class="order-status ${order.status}">${order.status}</span>
+            <select class="status-select" onchange="updateOrderStatus('${order.id}', this.value)">
+              <option value="">Change status...</option>
+              <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>Processing</option>
+              <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+              <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateOrderStatus(orderId, status) {
+      if (!status) return;
+      Orders.updateStatus(orderId, status);
+      Toast.show('Order ' + orderId + ' updated to ' + status, 'success');
+      renderOrders();
+    }
+
+    async function renderAdminProducts(forceRefresh = false) {
+      const container = document.getElementById('adminProductsContainer');
+      const categorySelect = document.getElementById('adminProductCategory');
+      const searchInput = document.getElementById('adminProductSearch');
+      if (!container) return;
+
+      if (forceRefresh || !adminProductsCache.length) {
+        container.innerHTML = `<div class="loading-overlay"><div class="spinner"></div></div>`;
+      }
+      await loadAdminProducts(forceRefresh);
+
+      const categories = [...new Set(adminProductsCache.map(product => product.category).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+      const selectedCategory = categorySelect?.value || '';
+      const query = (searchInput?.value || '').trim().toLowerCase();
+
+      if (categorySelect) {
+        categorySelect.innerHTML = `
+          <option value="">All Categories</option>
+          ${categories.map(category => `
+            <option value="${category}" ${category === selectedCategory ? 'selected' : ''}>${category}</option>
+          `).join('')}
+        `;
+      }
+
+      const filteredProducts = adminProductsCache.filter(product => {
+        const matchesCategory = !selectedCategory || product.category === selectedCategory;
+        const matchesSearch = !query || [
+          product.name,
+          product.category,
+          product.description,
+          product.gender,
+          product.role,
+        ].filter(Boolean).some(value => value.toLowerCase().includes(query));
+
+        return matchesCategory && matchesSearch;
+      });
+
+      if (!filteredProducts.length) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:60px 20px;color:var(--text-muted);">
+            <div style="font-size:3rem;margin-bottom:16px;">No products</div>
+            <div style="font-size:1.1rem;margin-bottom:8px;">No products match these filters.</div>
+            <div style="font-size:0.85rem;">Try a different search term or clear the category filter.</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="admin-products-grid">
+          ${filteredProducts.map(product => {
+            const bulkPricing = Array.isArray(product.bulkPricing) && product.bulkPricing.length
+              ? `
+                <div class="admin-product-bulk">
+                  <div class="admin-product-bulk-title">Bulk Pricing</div>
+                  ${product.bulkPricing.map(tier => `
+                    <div class="admin-product-bulk-row">
+                      <span>${tier.minQty}+ units</span>
+                      <strong>₹${Number(tier.price).toFixed(2)}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              `
+              : '';
+
+            return `
+              <article class="admin-product-card">
+                <div class="admin-product-image">
+                  <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x400/F2F1EA/636559?text=Product'">
+                </div>
+                <div class="admin-product-body">
+                  <div class="admin-product-top">
+                    <div>
+                      <div class="admin-product-category">${product.category || 'Uncategorized'}</div>
+                      <h3 class="admin-product-title">${product.name}</h3>
+                    </div>
+                    <div class="admin-product-price-wrap">
+                      <div class="admin-product-price">₹${Number(product.price || 0).toFixed(2)}</div>
+                      ${product.originalPrice ? `<span class="admin-product-original">₹${Number(product.originalPrice).toFixed(2)}</span>` : ''}
+                    </div>
+                  </div>
+                  <p class="admin-product-description">${product.description || 'No description provided.'}</p>
+                  <div class="admin-product-meta">
+                    <span class="admin-product-pill">${product.gender || 'Unisex'}</span>
+                    <span class="admin-product-pill ${product.role || 'retailer'}">${product.role || 'retailer'}</span>
+                    <span class="admin-product-pill">Rating ${Number(product.rating || 0).toFixed(1)}</span>
+                    <span class="admin-product-pill">ID ${product.id}</span>
+                  </div>
+                  ${bulkPricing}
+                  <div class="admin-product-card-actions">
+                    <button class="btn btn-outline btn-sm" type="button" onclick="openProductEditor('${product.id}')">Edit Details</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderUsers() {
+      const container = document.getElementById('usersContainer');
+      const users = Auth.getUsersDB();
+
+      if (!users.length) {
+        container.innerHTML = `<div style="color:var(--text-muted);padding:40px 0;text-align:center;">No registered users yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = users.map(user => {
+        const stats = Orders.statsForUser(user.id);
+        return `
+          <div class="user-admin-card">
+            <div class="uac-avatar">${user.name.charAt(0).toUpperCase()}</div>
+            <div class="uac-info">
+              <div class="uac-name">${user.name}</div>
+              <div class="uac-email">${user.email}</div>
+              <div class="uac-credits">₹${(user.credits || 0).toFixed(2)} · ${stats.count} orders · ₹${stats.totalSpent.toFixed(2)} spent</div>
+            </div>
+            <span class="uac-role ${user.role}">${user.role}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function renderStats() {
+      await loadAdminProducts();
+      const container = document.getElementById('statsContainer');
+      const allOrders = Orders.getAll();
+      const users = Auth.getUsersDB();
+      const totalRevenue = allOrders.reduce((sum, order) => sum + order.total, 0);
+      const statusCounts = allOrders.reduce((acc, order) => {
+        acc[order.status] = (acc[order.status] || 0) + 1;
+        return acc;
+      }, {});
+
+      container.innerHTML = `
+        <div class="dashboard-stats" style="margin-bottom:var(--space-2xl);">
+          <div class="stat-card"><div class="stat-icon">Orders</div><div class="stat-value">${allOrders.length}</div><div class="stat-label">Total Orders</div></div>
+          <div class="stat-card"><div class="stat-icon">Products</div><div class="stat-value">${adminProductsCache.length}</div><div class="stat-label">Products Listed</div></div>
+          <div class="stat-card"><div class="stat-icon">Users</div><div class="stat-value">${users.length}</div><div class="stat-label">Registered Users</div></div>
+          <div class="stat-card"><div class="stat-icon">Revenue</div><div class="stat-value">₹${totalRevenue.toFixed(2)}</div><div class="stat-label">Total Revenue</div></div>
+        </div>
+        <div class="dashboard-card">
+          <h3>Orders by Status</h3>
+          ${['processing', 'shipped', 'delivered', 'cancelled'].map(status => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+              <span class="order-status ${status}">${status}</span>
+              <strong>${statusCounts[status] || 0} orders</strong>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
